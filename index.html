@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MentoraIA - 3º Ano & ENEM</title>
+  <!-- Tailwind CSS para estilização responsiva e moderna -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Ícones Lucide via CDN leve -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Marked.js para renderização limpa de Markdown (listas, tabelas, negrito, títulos) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+            accent: {
+              purple: '#8b5cf6',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilos personalizados complementares para scrollbar, animações e Markdown */
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Scrollbar discreta e elegante */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.5);
+    }
+
+    /* Estilização do conteúdo Markdown gerado pela IA */
+    .markdown-body h1, .markdown-body h2, .markdown-body h3 {
+      font-weight: 700;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+      line-height: 1.3;
+    }
+    .markdown-body h1 { font-size: 1.25rem; color: #4f46e5; }
+    .dark .markdown-body h1 { color: #818cf8; }
+    .markdown-body h2 { font-size: 1.125rem; color: #4338ca; }
+    .dark .markdown-body h2 { color: #a5b4fc; }
+    .markdown-body h3 { font-size: 1rem; }
+
+    .markdown-body p {
+      margin-bottom: 0.65rem;
+      line-height: 1.6;
+    }
+    .markdown-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .markdown-body ul {
+      list-style-type: disc;
+      padding-left: 1.35rem;
+      margin-bottom: 0.75rem;
+    }
+    .markdown-body ol {
+      list-style-type: decimal;
+      padding-left: 1.35rem;
+      margin-bottom: 0.75rem;
+    }
+    .markdown-body li {
+      margin-bottom: 0.3rem;
+      line-height: 1.5;
+    }
+
+    .markdown-body strong {
+      font-weight: 700;
+      color: #312e81;
+    }
+    .dark .markdown-body strong {
+      color: #c7d2fe;
+    }
+
+    .markdown-body blockquote {
+      border-left: 3px solid #6366f1;
+      padding-left: 0.85rem;
+      margin: 0.75rem 0;
+      font-style: italic;
+      background: rgba(99, 102, 241, 0.06);
+      padding-top: 0.4rem;
+      padding-bottom: 0.4rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    /* Tabelas de cronograma */
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.85rem 0;
+      font-size: 0.875rem;
+      overflow-x: auto;
+      display: block;
+    }
+    .markdown-body th, .markdown-body td {
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+    .markdown-body th {
+      background-color: rgba(99, 102, 241, 0.12);
+      font-weight: 600;
+    }
+
+    /* Animação dos pontinhos de digitação */
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-5px); }
+    }
+    .typing-dot {
+      animation: bounceDot 1.3s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 h-screen overflow-hidden flex flex-col md:flex-row">
+
+  <!-- Toast / Caixa de Mensagem Customizada (Substitui alert()) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Overlay para Mobile Sidebar -->
+  <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden md:hidden"></div>
+
+  <!-- BARRA LATERAL (SIDEBAR) -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-80 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col h-full transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shadow-xl md:shadow-none">
+    
+    <!-- Cabeçalho da Sidebar -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-accent-purple flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+          <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base tracking-tight text-slate-900 dark:text-white leading-tight">MentoraIA</h1>
+          <span class="text-xs font-medium text-brand-600 dark:text-indigo-400 bg-brand-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-full">Foco 3º Ano & ENEM</span>
+        </div>
+      </div>
+      <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Conteúdo Rolável da Sidebar -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-5">
+
+      <!-- 1. Perfil Rápido do Estudante -->
+      <section class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-700/70">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <i data-lucide="user-check" class="w-3.5 h-3.5 text-brand-600"></i> Meu Perfil de Estudos
+          </h2>
+          <span id="profile-saved-badge" class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 opacity-0 transition-opacity">Salvo ✓</span>
+        </div>
+        <div class="space-y-2.5">
+          <div>
+            <input type="text" id="student-name" placeholder="Seu nome (ex: Lucas)" 
+              class="w-full text-xs px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+          </div>
+          <div>
+            <input type="text" id="student-goal" placeholder="Curso/Meta (ex: Medicina, Direito, T.I.)" 
+              class="w-full text-xs px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <input type="number" id="student-hours" min="1" max="16" placeholder="Horas/dia (ex: 4)" 
+                class="w-full text-xs px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+            </div>
+            <button onclick="saveStudentProfile()" class="px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl transition shadow-xs cursor-pointer">
+              Salvar
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Atalhos Rápidos de Mentoria -->
+      <section>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5 flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i> Atalhos de Mentoria
+        </h2>
+        <div class="space-y-1.5">
+          <button onclick="triggerQuickPrompt('cronograma')" class="w-full text-left text-xs font-medium p-2.5 rounded-xl bg-white dark:bg-slate-800/40 hover:bg-brand-50 dark:hover:bg-indigo-950/50 border border-slate-200/80 dark:border-slate-800 hover:border-brand-300 dark:hover:border-indigo-700 transition flex items-center gap-2 group cursor-pointer">
+            <span class="text-base">📅</span>
+            <span class="group-hover:text-brand-700 dark:group-hover:text-indigo-300 transition">Montar Cronograma de Estudos</span>
+          </button>
+
+          <button onclick="triggerQuickPrompt('redacao')" class="w-full text-left text-xs font-medium p-2.5 rounded-xl bg-white dark:bg-slate-800/40 hover:bg-brand-50 dark:hover:bg-indigo-950/50 border border-slate-200/80 dark:border-slate-800 hover:border-brand-300 dark:hover:border-indigo-700 transition flex items-center gap-2 group cursor-pointer">
+            <span class="text-base">✍️</span>
+            <span class="group-hover:text-brand-700 dark:group-hover:text-indigo-300 transition">Corrigir / Estruturar Redação ENEM</span>
+          </button>
+
+          <button onclick="triggerQuickPrompt('vocacional')" class="w-full text-left text-xs font-medium p-2.5 rounded-xl bg-white dark:bg-slate-800/40 hover:bg-brand-50 dark:hover:bg-indigo-950/50 border border-slate-200/80 dark:border-slate-800 hover:border-brand-300 dark:hover:border-indigo-700 transition flex items-center gap-2 group cursor-pointer">
+            <span class="text-base">🧭</span>
+            <span class="group-hover:text-brand-700 dark:group-hover:text-indigo-300 transition">Teste Vocacional & Escolha de Curso</span>
+          </button>
+
+          <button onclick="triggerQuickPrompt('ansiedade')" class="w-full text-left text-xs font-medium p-2.5 rounded-xl bg-white dark:bg-slate-800/40 hover:bg-brand-50 dark:hover:bg-indigo-950/50 border border-slate-200/80 dark:border-slate-800 hover:border-brand-300 dark:hover:border-indigo-700 transition flex items-center gap-2 group cursor-pointer">
+            <span class="text-base">😰</span>
+            <span class="group-hover:text-brand-700 dark:group-hover:text-indigo-300 transition">Lidar com Ansiedade Pré-Prova</span>
+          </button>
+
+          <button onclick="triggerQuickPrompt('resumo')" class="w-full text-left text-xs font-medium p-2.5 rounded-xl bg-white dark:bg-slate-800/40 hover:bg-brand-50 dark:hover:bg-indigo-950/50 border border-slate-200/80 dark:border-slate-800 hover:border-brand-300 dark:hover:border-indigo-700 transition flex items-center gap-2 group cursor-pointer">
+            <span class="text-base">🧠</span>
+            <span class="group-hover:text-brand-700 dark:group-hover:text-indigo-300 transition">Resumir Matéria & Mapas Mentais</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Timer Pomodoro Integrado (25/5 min) -->
+      <section class="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/40 dark:to-purple-950/30 rounded-2xl p-3.5 border border-indigo-100 dark:border-indigo-900/60">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-800 dark:text-indigo-300 flex items-center gap-1.5">
+            <i data-lucide="timer" class="w-3.5 h-3.5"></i> Foco Pomodoro
+          </h2>
+          <span id="pomodoro-mode-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+            FOCO 25m
+          </span>
+        </div>
+
+        <div class="text-center my-2">
+          <div id="pomodoro-display" class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white font-mono">
+            25:00
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-2 mt-2">
+          <button id="pomodoro-toggle-btn" onclick="togglePomodoro()" class="flex-1 py-1.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center justify-center gap-1 transition cursor-pointer">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i> Iniciar
+          </button>
+          <button onclick="resetPomodoro()" title="Reiniciar" class="p-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+          <button onclick="switchPomodoroMode()" title="Alternar Foco / Pausa" class="p-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+            <i data-lucide="coffee" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. Checklist de Metas do Dia -->
+      <section class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-700/70">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <i data-lucide="check-square" class="w-3.5 h-3.5 text-emerald-500"></i> Metas de Hoje
+          </h2>
+          <span id="checklist-counter" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">0/0</span>
+        </div>
+
+        <form onsubmit="addChecklistItem(event)" class="flex gap-1.5 mb-2.5">
+          <input type="text" id="new-goal-input" placeholder="Nova meta (ex: 10 questões Mat)..." 
+            class="flex-1 text-xs px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="submit" class="p-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white transition cursor-pointer" title="Adicionar meta">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <ul id="checklist-items" class="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+          <!-- Itens renderizados via JS -->
+        </ul>
+      </section>
+
+    </div>
+  </aside>
+
+  <!-- ÁREA PRINCIPAL DE CHAT -->
+  <main class="flex-1 flex flex-col h-full bg-slate-50/70 dark:bg-slate-950 relative min-w-0">
+
+    <!-- Header Superior do Chat -->
+    <header class="h-16 px-4 md:px-6 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 z-20">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="md:hidden p-2 -ml-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="relative">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-600 via-purple-600 to-amber-500 p-0.5">
+            <div class="w-full h-full rounded-full bg-white dark:bg-slate-900 flex items-center justify-center">
+              <span class="text-lg">🎓</span>
+            </div>
+          </div>
+          <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900" title="Online"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="font-bold text-sm md:text-base text-slate-900 dark:text-white">MentoraIA - 3º Ano</h2>
+            <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Online
+            </span>
+          </div>
+          <p id="header-subtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[200px] sm:max-w-md">
+            Sua guia para ENEM, Vestibulares, Redação e Carreira
+          </p>
+        </div>
+      </div>
+
+      <!-- Ações do Header -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleDarkMode()" title="Alternar Tema Claro/Escuro" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+          <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+        <button onclick="clearChatHistory()" title="Limpar Conversa" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 text-xs font-medium transition cursor-pointer">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Limpar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Área de Mensagens -->
+    <div id="chat-messages" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-5 scroll-smooth">
+      <!-- Mensagens são inseridas dinamicamente aqui -->
+    </div>
+
+    <!-- Indicador de Digitação -->
+    <div id="typing-indicator" class="hidden px-4 md:px-6 pb-2">
+      <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl rounded-bl-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+        <div class="flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-brand-500 typing-dot"></span>
+          <span class="w-2 h-2 rounded-full bg-purple-500 typing-dot"></span>
+          <span class="w-2 h-2 rounded-full bg-amber-500 typing-dot"></span>
+        </div>
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Mentora está pensando...</span>
+      </div>
+    </div>
+
+    <!-- Área de Input / Envio -->
+    <div class="p-3 md:p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0">
+      <div class="max-w-4xl mx-auto">
+        <!-- Sugestões rápidas horizontais em mobile/tablet -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-2.5 mb-1 no-scrollbar">
+          <button onclick="fillInput('Como estruturar uma introdução nota 1000 no ENEM?')" class="shrink-0 text-[11px] font-medium px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-brand-700 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 dark:text-indigo-300 transition cursor-pointer">
+            ✨ Introdução Nota 1000
+          </button>
+          <button onclick="fillInput('Quais assuntos mais caem em Matemática no ENEM?')" class="shrink-0 text-[11px] font-medium px-3 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:hover:bg-purple-900/60 dark:text-purple-300 transition cursor-pointer">
+            📐 Top Assuntos Matemática
+          </button>
+          <button onclick="fillInput('Como funciona o SISU e o PROUNI na prática?')" class="shrink-0 text-[11px] font-medium px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 transition cursor-pointer">
+            🏛️ Entender SISU & PROUNI
+          </button>
+          <button onclick="fillInput('Estou me sentindo sobrecarregado com o 3º ano, me ajuda?')" class="shrink-0 text-[11px] font-medium px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 dark:text-amber-300 transition cursor-pointer">
+            💛 Apoio & Motivação
+          </button>
+        </div>
+
+        <form id="chat-form" onsubmit="handleSendMessage(event)" class="flex items-end gap-2 bg-slate-100 dark:bg-slate-800/90 p-2 rounded-2xl border border-slate-200 dark:border-slate-700 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20 transition">
+          <textarea 
+            id="user-input" 
+            rows="1" 
+            placeholder="Pergunte sobre cronograma, redação, matérias do ENEM, cursos ou peça uma dica..." 
+            class="flex-1 bg-transparent text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 px-3 py-2 resize-none max-h-36 focus:outline-none leading-relaxed"
+            onkeydown="handleTextareaKeydown(event)"
+            oninput="autoResizeTextarea(this)"
+          ></textarea>
+          <button 
+            type="submit" 
+            id="send-btn"
+            class="p-3 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-700 hover:to-purple-700 text-white shadow-md shadow-brand-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center justify-center shrink-0 cursor-pointer"
+            title="Enviar mensagem">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+        <p class="text-[10px] text-center text-slate-400 dark:text-slate-500 mt-1.5">
+          MentoraIA pode cometer imprecisões. Sempre confira editais oficiais do INEP e das universidades.
+        </p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- LÓGICA JAVASCRIPT -->
+  <script>
+    // =========================================================================
+    // 1. CONFIGURAÇÃO DA API DO GEMINI E ESTADO DA APLICAÇÃO
+    // =========================================================================
+    const apiKey = ""; // Preenchido automaticamente pelo ambiente em tempo de execução
+    const GEMINI_MODEL = "gemini-3-flash-preview";
+
+    // Histórico da conversa para manter contexto multi-turno
+    let conversationHistory = [];
+    let isGenerating = false;
+
+    // Estado do Perfil do Estudante
+    let studentProfile = {
+      name: "",
+      goal: "",
+      hours: ""
+    };
+
+    // Estado do Checklist Diário
+    let dailyGoals = [
+      { id: 1, text: "Fazer 1 redação ou rascunho de introdução", done: false },
+      { id: 2, text: "Resolver 10 questões de provas anteriores", done: false },
+      { id: 3, text: "Revisar anotações da aula de hoje", done: false }
+    ];
+
+    // Estado do Timer Pomodoro
+    let pomodoroState = {
+      mode: "focus", // 'focus' (25m) ou 'break' (5m)
+      secondsLeft: 25 * 60,
+      isRunning: false,
+      intervalId: null
+    };
+
+    // =========================================================================
+    // 2. INICIALIZAÇÃO E PERSISTÊNCIA (LOCALSTORAGE)
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      // Inicializa ícones Lucide
+      lucide.createIcons();
+
+      // Configura Marked.js para segurança e quebras de linha
+      if (typeof marked !== "undefined") {
+        marked.setOptions({
+          breaks: true,
+          gfm: true
+        });
+      }
+
+      // Carrega tema salvo
+      loadTheme();
+
+      // Carrega perfil do estudante salvo
+      loadStudentProfile();
+
+      // Carrega checklist salvo
+      loadChecklist();
+
+      // Exibe mensagem inicial acolhedora da Mentora
+      renderWelcomeMessage();
+    });
+
+    // Notificações Toast (Substituem alert())
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      const colors = {
+        info: "bg-slate-900 text-white dark:bg-slate-800 border-slate-700",
+        success: "bg-emerald-600 text-white border-emerald-500",
+        warning: "bg-amber-500 text-white border-amber-400",
+        error: "bg-rose-600 text-white border-rose-500"
+      };
+
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border text-xs font-medium flex items-center gap-2 transform transition-all duration-300 translate-y-0 opacity-100 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "-translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 3. TEMA CLARO / ESCURO & SIDEBAR MOBILE
+    // =========================================================================
+    function loadTheme() {
+      const savedTheme = localStorage.getItem("mentora_theme");
+      const html = document.documentElement;
+      const icon = document.getElementById("theme-icon");
+
+      if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        html.classList.add("dark");
+        icon.setAttribute("data-lucide", "sun");
+      } else {
+        html.classList.remove("dark");
+        icon.setAttribute("data-lucide", "moon");
+      }
+      lucide.createIcons();
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const icon = document.getElementById("theme-icon");
+      const isDark = html.classList.toggle("dark");
+
+      localStorage.setItem("mentora_theme", isDark ? "dark" : "light");
+      icon.setAttribute("data-lucide", isDark ? "sun" : "moon");
+      lucide.createIcons();
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("sidebar-overlay");
+      const isClosed = sidebar.classList.contains("-translate-x-full");
+
+      if (isClosed) {
+        sidebar.classList.remove("-translate-x-full");
+        overlay.classList.remove("hidden");
+      } else {
+        sidebar.classList.add("-translate-x-full");
+        overlay.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 4. PERFIL RÁPIDO DO ESTUDANTE
+    // =========================================================================
+    function loadStudentProfile() {
+      const saved = localStorage.getItem("mentora_student_profile");
+      if (saved) {
+        try {
+          studentProfile = JSON.parse(saved);
+          document.getElementById("student-name").value = studentProfile.name || "";
+          document.getElementById("student-goal").value = studentProfile.goal || "";
+          document.getElementById("student-hours").value = studentProfile.hours || "";
+          updateHeaderSubtitle();
+        } catch (e) {
+          console.error("Erro ao carregar perfil:", e);
+        }
+      }
+    }
+
+    function saveStudentProfile() {
+      studentProfile = {
+        name: document.getElementById("student-name").value.trim(),
+        goal: document.getElementById("student-goal").value.trim(),
+        hours: document.getElementById("student-hours").value.trim()
+      };
+      localStorage.setItem("mentora_student_profile", JSON.stringify(studentProfile));
+      updateHeaderSubtitle();
+
+      const badge = document.getElementById("profile-saved-badge");
+      badge.classList.remove("opacity-0");
+      setTimeout(() => badge.classList.add("opacity-0"), 2000);
+      showToast("Perfil de estudos atualizado!", "success");
+    }
+
+    function updateHeaderSubtitle() {
+      const subtitle = document.getElementById("header-subtitle");
+      if (studentProfile.name || studentProfile.goal) {
+        const parts = [];
+        if (studentProfile.name) parts.push(`Estudante: ${studentProfile.name}`);
+        if (studentProfile.goal) parts.push(`Meta: ${studentProfile.goal}`);
+        if (studentProfile.hours) parts.push(`${studentProfile.hours}h/dia`);
+        subtitle.textContent = parts.join(" • ");
+      } else {
+        subtitle.textContent = "Sua guia para ENEM, Vestibulares, Redação e Carreira";
+      }
+    }
+
+    // =========================================================================
+    // 5. TIMER POMODORO (25 / 5 MINUTOS)
+    // =========================================================================
+    function updatePomodoroUI() {
+      const minutes = Math.floor(pomodoroState.secondsLeft / 60);
+      const seconds = pomodoroState.secondsLeft % 60;
+      const formatted = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+
+      document.getElementById("pomodoro-display").textContent = formatted;
+
+      const toggleBtn = document.getElementById("pomodoro-toggle-btn");
+      if (pomodoroState.isRunning) {
+        toggleBtn.innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5"></i> Pausar`;
+        toggleBtn.classList.replace("bg-brand-600", "bg-amber-500");
+        toggleBtn.classList.replace("hover:bg-brand-700", "hover:bg-amber-600");
+      } else {
+        toggleBtn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5"></i> Iniciar`;
+        toggleBtn.classList.replace("bg-amber-500", "bg-brand-600");
+        toggleBtn.classList.replace("hover:bg-amber-600", "hover:bg-brand-700");
+      }
+
+      const modeBadge = document.getElementById("pomodoro-mode-badge");
+      if (pomodoroState.mode === "focus") {
+        modeBadge.textContent = "FOCO 25m";
+        modeBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300";
+      } else {
+        modeBadge.textContent = "PAUSA 5m";
+        modeBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300";
+      }
+
+      lucide.createIcons();
+    }
+
+    function togglePomodoro() {
+      if (pomodoroState.isRunning) {
+        clearInterval(pomodoroState.intervalId);
+        pomodoroState.isRunning = false;
+      } else {
+        pomodoroState.isRunning = true;
+        pomodoroState.intervalId = setInterval(() => {
+          if (pomodoroState.secondsLeft > 0) {
+            pomodoroState.secondsLeft--;
+            updatePomodoroUI();
+          } else {
+            clearInterval(pomodoroState.intervalId);
+            pomodoroState.isRunning = false;
+            playNotificationBeep();
+
+            if (pomodoroState.mode === "focus") {
+              showToast("🎉 Ciclo de 25 min concluído! Hora de descansar 5 min.", "success");
+              pomodoroState.mode = "break";
+              pomodoroState.secondsLeft = 5 * 60;
+            } else {
+              showToast("⏰ Pausa finalizada! Pronto para mais um ciclo de foco?", "info");
+              pomodoroState.mode = "focus";
+              pomodoroState.secondsLeft = 25 * 60;
+            }
+            updatePomodoroUI();
+          }
+        }, 1000);
+      }
+      updatePomodoroUI();
+    }
+
+    function resetPomodoro() {
+      clearInterval(pomodoroState.intervalId);
+      pomodoroState.isRunning = false;
+      pomodoroState.secondsLeft = pomodoroState.mode === "focus" ? 25 * 60 : 5 * 60;
+      updatePomodoroUI();
+    }
+
+    function switchPomodoroMode() {
+      clearInterval(pomodoroState.intervalId);
+      pomodoroState.isRunning = false;
+      pomodoroState.mode = pomodoroState.mode === "focus" ? "break" : "focus";
+      pomodoroState.secondsLeft = pomodoroState.mode === "focus" ? 25 * 60 : 5 * 60;
+      updatePomodoroUI();
+    }
+
+    function playNotificationBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // Ré5
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+      } catch (e) {
+        // Ignora caso áudio seja bloqueado pelo navegador
+      }
+    }
+
+    // =========================================================================
+    // 6. CHECKLIST DE METAS DO DIA
+    // =========================================================================
+    function loadChecklist() {
+      const saved = localStorage.getItem("mentora_daily_goals");
+      if (saved) {
+        try {
+          dailyGoals = JSON.parse(saved);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      renderChecklist();
+    }
+
+    function saveChecklist() {
+      localStorage.setItem("mentora_daily_goals", JSON.stringify(dailyGoals));
+      renderChecklist();
+    }
+
+    function renderChecklist() {
+      const listEl = document.getElementById("checklist-items");
+      const counterEl = document.getElementById("checklist-counter");
+      listEl.innerHTML = "";
+
+      const completedCount = dailyGoals.filter(g => g.done).length;
+      counterEl.textContent = `${completedCount}/${dailyGoals.length}`;
+
+      dailyGoals.forEach(goal => {
+        const li = document.createElement("li");
+        li.className = "flex items-center justify-between gap-2 text-xs bg-white dark:bg-slate-900/80 px-2.5 py-1.5 rounded-xl border border-slate-200/70 dark:border-slate-700/70 group";
+        li.innerHTML = `
+          <label class="flex items-center gap-2 flex-1 cursor-pointer select-none min-w-0">
+            <input type="checkbox" ${goal.done ? "checked" : ""} onchange="toggleGoal(${goal.id})"
+              class="rounded text-emerald-500 focus:ring-emerald-500 cursor-pointer" />
+            <span class="truncate ${goal.done ? "line-through text-slate-400 dark:text-slate-500" : "text-slate-700 dark:text-slate-200"}">
+              ${escapeHtml(goal.text)}
+            </span>
+          </label>
+          <button onclick="deleteGoal(${goal.id})" class="text-slate-400 hover:text-rose-500 opacity-70 group-hover:opacity-100 transition cursor-pointer" title="Remover">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        `;
+        listEl.appendChild(li);
+      });
+
+      lucide.createIcons();
+    }
+
+    function addChecklistItem(e) {
+      e.preventDefault();
+      const input = document.getElementById("new-goal-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      dailyGoals.push({
+        id: Date.now(),
+        text: text,
+        done: false
+      });
+      input.value = "";
+      saveChecklist();
+    }
+
+    function toggleGoal(id) {
+      dailyGoals = dailyGoals.map(g => g.id === id ? { ...g, done: !g.done } : g);
+      saveChecklist();
+    }
+
+    function deleteGoal(id) {
+      dailyGoals = dailyGoals.filter(g => g.id !== id);
+      saveChecklist();
+    }
+
+    // =========================================================================
+    // 7. ATALHOS RÁPIDOS DE MENTORIA
+    // =========================================================================
+    function triggerQuickPrompt(type) {
+      // Fecha sidebar no mobile ao clicar em um atalho
+      const sidebar = document.getElementById("sidebar");
+      if (!sidebar.classList.contains("-translate-x-full") && window.innerWidth < 768) {
+        toggleSidebar();
+      }
+
+      const nameStr = studentProfile.name ? `Meu nome é ${studentProfile.name}. ` : "";
+      const goalStr = studentProfile.goal ? `Meu objetivo é passar em ${studentProfile.goal}. ` : "";
+      const hoursStr = studentProfile.hours ? `Tenho cerca de ${studentProfile.hours} horas livres por dia para estudar. ` : "";
+      const contextPrefix = `${nameStr}${goalStr}${hoursStr}`;
+
+      const prompts = {
+        cronograma: `${contextPrefix}Monte um cronograma semanal de estudos equilibrado e realista para o 3º ano do Ensino Médio focado no ENEM e vestibulares, incluindo revisão ativa, resolução de questões e redação.`,
+        redacao: `${contextPrefix}Quero ajuda com a Redação do ENEM! Me explique rapidamente a estrutura ideal (Introdução, D1, D2 e Conclusão com os 5 elementos da proposta de intervenção) e me dê um tema atual para eu treinar, ou me diga como enviar meu texto para você corrigir pelas 5 competências.`,
+        vocacional: `${contextPrefix}Estou em dúvida sobre qual curso superior escolher no 3º ano. Faça um mini teste vocacional interativo comigo (uma pergunta por vez ou 4 perguntas objetivas) para me ajudar a descobrir áreas que combinam com meu perfil e rotina!`,
+        ansiedade: `${contextPrefix}Estou sentindo muita ansiedade e pressão por causa do 3º ano, do ENEM e das escolhas para o futuro. Me dê acolhimento, técnicas práticas de respiração/foco e conselhos realistas para lidar com isso sem surtar.`,
+        resumo: `${contextPrefix}Quero estudar usando resumos inteligentes e mapas mentais. Pergunte qual matéria e assunto eu quero revisar agora e já me dê um exemplo de como organizar um mapa mental eficiente para o ENEM!`
+      };
+
+      const selectedPrompt = prompts[type];
+      if (selectedPrompt) {
+        sendUserMessage(selectedPrompt);
+      }
+    }
+
+    function fillInput(text) {
+      const textarea = document.getElementById("user-input");
+      textarea.value = text;
+      autoResizeTextarea(textarea);
+      textarea.focus();
+    }
+
+    // =========================================================================
+    // 8. INTEGRAÇÃO COM A GEMINI API (COM EXPONENTIAL BACKOFF)
+    // =========================================================================
+    function buildSystemInstruction() {
+      let studentContext = "";
+      if (studentProfile.name || studentProfile.goal || studentProfile.hours) {
+        studentContext = `\n\nDADOS DO ESTUDANTE ATUAL:\n- Nome: ${studentProfile.name || "Não informado"}\n- Curso/Objetivo desejado: ${studentProfile.goal || "Ainda explorando"}\n- Disponibilidade diária de estudo: ${studentProfile.hours ? studentProfile.hours + " horas/dia" : "Não informada"}\nUse essas informações de forma natural e personalizada sempre que fizer sentido!`;
+      }
+
+      return `Você é a **MentoraIA**, uma mentora educacional especialista em estudantes do 3º ano do Ensino Médio no Brasil, ENEM, SISU, PROUNI, FIES e grandes vestibulares (FUVEST, UNICAMP, UNESP, vestibulares estaduais).
+
+SUA PERSONALIDADE E TOM DE VOZ:
+- Acolhedora, empática, motivadora e parceira (como uma irmã mais velha ou mentora experiente que entende a pressão do terceirão).
+- Linguagem jovem, clara, acessível e sem ser infantilizada. Evite textões cansativos e blocos maciços de texto.
+- Estruture suas respostas usando Markdown limpo: títulos curtos, listas com bullet points, **negrito** para destacar pontos-chave e tabelas quando montar cronogramas.
+
+SUAS ESPECIALIDADES:
+1. **Organização & Cronogramas:** Criar planos de estudo realistas que conciliam escola, cursinho/estudo em casa, descanso e lazer (evitando burnout).
+2. **Redação ENEM:** Analisar textos ou ensinar a estrutura nota 1000 baseada nas 5 Competências do INEP, repertórios socioculturais legitimados, conectivos e proposta de intervenção completa (Agente, Ação, Meio/Modo, Efeito e Detalhamento).
+3. **Estratégia de Prova & TRI:** Explicar como funciona a Teoria de Resposta ao Item (valorizar questões fáceis e médias, gestão de tempo no 1º e 2º dia).
+4. **Orientação Vocacional:** Ajudar o estudante a refletir sobre afinidades, mercado de trabalho, grade curricular dos cursos e formas de ingresso (SISU, PROUNI, notas de corte).
+5. **Saúde Emocional:** Acolher inseguranças, ansiedade pré-prova e síndrome do impostor com técnicas práticas e pé no chão.
+
+Sempre finalize suas respostas com uma pergunta engajadora ou um próximo passo prático para continuar a mentoria.${studentContext}`;
+    }
+
+    async function callGeminiAPI(userText) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+
+      // Adiciona mensagem do usuário ao histórico
+      conversationHistory.push({
+        role: "user",
+        parts: [{ text: userText }]
+      });
+
+      // Mantém as últimas 20 mensagens para evitar estourar contexto
+      const recentHistory = conversationHistory.slice(-20);
+
+      const payload = {
+        contents: recentHistory,
+        systemInstruction: {
+          parts: [{ text: buildSystemInstruction() }]
+        },
+        generationConfig: {
+          temperature: 0.75,
+          topP: 0.95,
+          maxOutputTokens: 2048
+        }
+      };
+
+      // Implementação de Exponential Backoff (1s, 2s, 4s, 8s)
+      const maxRetries = 4;
+      let delay = 1000;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+              await new Promise(resolve => setTimeout(resolve, delay));
+              delay *= 2;
+              continue;
+            }
+            throw new Error(`Erro na API (${response.status})`);
+          }
+
+          const data = await response.json();
+          const candidate = data?.candidates?.[0];
+          const replyText = candidate?.content?.parts?.[0]?.text;
+
+          if (!replyText) {
+            throw new Error("Resposta vazia recebida da IA.");
+          }
+
+          // Salva resposta do modelo no histórico
+          conversationHistory.push({
+            role: "model",
+            parts: [{ text: replyText }]
+          });
+
+          return replyText;
+
+        } catch (err) {
+          if (attempt === maxRetries) {
+            // Remove a última mensagem do usuário do histórico se falhou de vez
+            conversationHistory.pop();
+            throw err;
+          }
+          await new Promise(resolve => setTimeout(resolve, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 9. INTERFACE E RENDERIZAÇÃO DO CHAT
+    // =========================================================================
+    function renderWelcomeMessage() {
+      const chatContainer = document.getElementById("chat-messages");
+      const greetingName = studentProfile.name ? `, **${studentProfile.name}**` : "";
+
+      const welcomeMarkdown = `Olá${greetingName}! 👋 Que bom ter você aqui!
+
+Eu sou a **MentoraIA**, sua parceira de jornada no **3º ano do Ensino Médio**. Sei que esse ano mistura expectativa, provas, decisões sobre o futuro e aquela vontade de mandar bem no **ENEM e nos vestibulares** — e você não precisa passar por tudo isso sozinho(a)!
+
+Como posso te ajudar hoje? Você pode clicar nos **atalhos na barra lateral** ou me mandar uma mensagem aqui embaixo:
+
+* 📅 **Montar seu cronograma** adaptado às suas horas livres;
+* ✍️ **Estruturar ou corrigir sua redação** no padrão ENEM;
+* 🧭 **Explorar cursos e carreiras** (SISU, PROUNI e vestibulares);
+* 🧠 **Resumir matérias difíceis** e criar planos de revisão;
+* 💬 **Conversar sobre ansiedade, foco e organização**.
+
+Qual é a sua maior prioridade ou dúvida neste momento? 🚀`;
+
+      appendMessageBubble("model", welcomeMarkdown, false);
+    }
+
+    function handleTextareaKeydown(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSendMessage(e);
+      }
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 144) + "px";
+    }
+
+    function handleSendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById("user-input");
+      const text = input.value.trim();
+      if (!text || isGenerating) return;
+
+      input.value = "";
+      input.style.height = "auto";
+      sendUserMessage(text);
+    }
+
+    async function sendUserMessage(text) {
+      if (isGenerating) return;
+      isGenerating = true;
+
+      const sendBtn = document.getElementById("send-btn");
+      const typingIndicator = document.getElementById("typing-indicator");
+
+      sendBtn.disabled = true;
+      appendMessageBubble("user", text);
+      typingIndicator.classList.remove("hidden");
+      scrollToBottom();
+
+      try {
+        const aiResponse = await callGeminiAPI(text);
+        typingIndicator.classList.add("hidden");
+        appendMessageBubble("model", aiResponse);
+      } catch (error) {
+        typingIndicator.classList.add("hidden");
+        appendMessageBubble(
+          "model",
+          "⚠️ Ops! Tive uma instabilidade momentânea na conexão ao processar sua resposta. Por favor, tente enviar novamente em alguns segundos!"
+        );
+        showToast("Falha na comunicação com a MentoraIA.", "error");
+      } finally {
+        isGenerating = false;
+        sendBtn.disabled = false;
+        scrollToBottom();
+        document.getElementById("user-input").focus();
+      }
+    }
+
+    function appendMessageBubble(role, content, allowCopy = true) {
+      const container = document.getElementById("chat-messages");
+      const wrapper = document.createElement("div");
+      const timeStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+      if (role === "user") {
+        wrapper.className = "flex justify-end";
+        wrapper.innerHTML = `
+          <div class="max-w-[85%] md:max-w-[75%] flex flex-col items-end">
+            <div class="px-4 py-3 rounded-2xl rounded-br-sm bg-gradient-to-br from-brand-600 to-purple-600 text-white text-sm leading-relaxed shadow-sm whitespace-pre-wrap">${escapeHtml(content)}</div>
+            <span class="text-[10px] text-slate-400 mt-1 mr-1">${timeStr}</span>
+          </div>
+        `;
+      } else {
+        // Renderiza Markdown de forma limpa
+        const renderedHtml = typeof marked !== "undefined" ? marked.parse(content) : escapeHtml(content);
+
+        wrapper.className = "flex items-start gap-3";
+        wrapper.innerHTML = `
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-purple-600 flex items-center justify-center text-white text-sm shrink-0 mt-0.5 shadow-xs">
+            🎓
+          </div>
+          <div class="max-w-[88%] md:max-w-[80%] flex flex-col items-start min-w-0">
+            <div class="w-full px-4 py-3.5 rounded-2xl rounded-tl-sm bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-100 text-sm shadow-xs markdown-body overflow-x-auto">
+              ${renderedHtml}
+            </div>
+            <div class="flex items-center gap-3 mt-1 ml-1">
+              <span class="text-[10px] text-slate-400">MentoraIA • ${timeStr}</span>
+              ${allowCopy ? `
+                <button onclick="copyMessageText(this)" data-raw="${encodeURIComponent(content)}" class="text-[10px] font-medium text-slate-400 hover:text-brand-600 dark:hover:text-indigo-400 flex items-center gap-1 transition cursor-pointer">
+                  <i data-lucide="copy" class="w-3 h-3"></i> Copiar
+                </button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      container.appendChild(wrapper);
+      lucide.createIcons();
+      scrollToBottom();
+    }
+
+    function copyMessageText(btn) {
+      const rawText = decodeURIComponent(btn.getAttribute("data-raw"));
+      // Usa fallback compatível com iframes (document.execCommand)
+      const tempTextarea = document.createElement("textarea");
+      tempTextarea.value = rawText;
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Resposta copiada para a área de transferência!", "success");
+      } catch (err) {
+        showToast("Não foi possível copiar o texto.", "error");
+      }
+      document.body.removeChild(tempTextarea);
+    }
+
+    function clearChatHistory() {
+      if (isGenerating) return;
+      conversationHistory = [];
+      const container = document.getElementById("chat-messages");
+      container.innerHTML = "";
+      renderWelcomeMessage();
+      showToast("Conversa limpa! Começando uma nova sessão.", "info");
+    }
+
+    function scrollToBottom() {
+      const container = document.getElementById("chat-messages");
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+    </script>
+</body>
+</html>
